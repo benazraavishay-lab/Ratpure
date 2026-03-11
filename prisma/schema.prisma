@@ -1,0 +1,119 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum MomentStatus {
+  OPEN
+  FULL
+  COMPLETED
+  CANCELLED
+}
+
+enum JoinRequestStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+  CANCELLED
+}
+
+enum UserRole {
+  USER
+  ADMIN
+}
+
+model User {
+  id              String   @id
+  email           String   @unique
+  role            UserRole @default(USER)
+  name            String?
+  age             Int?
+  gender          String?
+  city            String?
+  bio             String?
+  profilePhoto    String?
+  reputationScore Float    @default(0)
+  createdAt       DateTime @default(now())
+
+  momentsCreated    Moment[]
+  joinRequests      JoinRequest[]
+  feedbackGiven     Feedback[] @relation("FeedbackReviewer")
+  feedbackReceived  Feedback[] @relation("FeedbackReviewed")
+  reportsMade       Report[]   @relation("ReportReporter")
+  reportsReceived   Report[]   @relation("ReportReported")
+  blocksMade        Block[]    @relation("Blocker")
+  blocksReceived    Block[]    @relation("Blocked")
+}
+
+model Moment {
+  id              String      @id @default(uuid())
+  title           String
+  description     String?
+  creatorId       String
+  city            String
+  location        String
+  dateTime        DateTime
+  maxParticipants Int
+  vibeTags        String[]
+  status          MomentStatus @default(OPEN)
+  createdAt       DateTime     @default(now())
+
+  creator      User          @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+  joinRequests JoinRequest[]
+  feedbacks    Feedback[]
+}
+
+model JoinRequest {
+  id        String            @id @default(uuid())
+  momentId  String
+  userId    String
+  status    JoinRequestStatus @default(PENDING)
+  createdAt DateTime          @default(now())
+
+  moment Moment @relation(fields: [momentId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([momentId, userId])
+}
+
+model Feedback {
+  id             String   @id @default(uuid())
+  momentId       String
+  reviewerId     String
+  reviewedUserId String
+  rating         Int
+  comment        String?
+  createdAt      DateTime @default(now())
+
+  moment       Moment @relation(fields: [momentId], references: [id], onDelete: Cascade)
+  reviewer     User   @relation("FeedbackReviewer", fields: [reviewerId], references: [id], onDelete: Cascade)
+  reviewedUser User   @relation("FeedbackReviewed", fields: [reviewedUserId], references: [id], onDelete: Cascade)
+
+  @@unique([momentId, reviewerId, reviewedUserId])
+}
+
+model Report {
+  id             String   @id @default(uuid())
+  reporterId     String
+  reportedUserId String
+  reason         String
+  createdAt      DateTime @default(now())
+
+  reporter     User @relation("ReportReporter", fields: [reporterId], references: [id], onDelete: Cascade)
+  reportedUser User @relation("ReportReported", fields: [reportedUserId], references: [id], onDelete: Cascade)
+}
+
+model Block {
+  id        String   @id @default(uuid())
+  blockerId String
+  blockedUserId String
+  createdAt DateTime @default(now())
+
+  blocker User @relation("Blocker", fields: [blockerId], references: [id], onDelete: Cascade)
+  blocked User @relation("Blocked", fields: [blockedUserId], references: [id], onDelete: Cascade)
+
+  @@unique([blockerId, blockedUserId])
+}
