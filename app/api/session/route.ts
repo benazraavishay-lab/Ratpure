@@ -17,19 +17,32 @@ export async function POST(request: NextRequest) {
 
   const body = await request.json().catch(() => ({}));
   const name = typeof body.name === "string" ? body.name : null;
+  const email = data.user.email || "";
+  const adminEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
+  const isAdmin = Boolean(adminEmail && email.toLowerCase() === adminEmail);
 
   const user = await prisma.user.upsert({
     where: { id: data.user.id },
     update: {
-      email: data.user.email || "",
+      email,
       name: name || undefined,
     },
     create: {
       id: data.user.id,
-      email: data.user.email || "",
+      email,
       name,
     },
   });
 
-  return NextResponse.json({ user });
+  await prisma.$executeRaw`
+    UPDATE "User"
+    SET "role" = ${isAdmin ? "ADMIN" : "USER"}::"UserRole"
+    WHERE "id" = ${data.user.id}
+  `;
+
+  const userWithRole = await prisma.user.findUnique({
+    where: { id: data.user.id },
+  });
+
+  return NextResponse.json({ user: userWithRole || user });
 }

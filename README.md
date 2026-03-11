@@ -56,6 +56,7 @@ Required keys:
 NEXT_PUBLIC_SUPABASE_URL=
 NEXT_PUBLIC_SUPABASE_ANON_KEY=
 DATABASE_URL=
+ADMIN_EMAIL=
 ```
 
 ## Run locally
@@ -73,6 +74,7 @@ npm run dev
 - Session persisted client-side by Supabase SDK
 - Zustand stores session user/access token
 - Private routes are protected with `AuthGuard`
+- Set `ADMIN_EMAIL` to auto-promote that account to admin on login/signup sync
 
 ## Core MVP features
 
@@ -83,3 +85,15 @@ npm run dev
 - Host request management (accept/reject)
 - Leave moment
 - Post-moment feedback and reputation score updates
+
+## Admin account (MVP)
+
+Set `ADMIN_EMAIL` in `.env.local` to the email address that should be admin.
+
+Example:
+
+```env
+ADMIN_EMAIL=founder@rapture.app
+```
+
+When this account signs up or logs in, the backend auto-assigns `role=ADMIN`.

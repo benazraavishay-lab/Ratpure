@@ -100,6 +100,11 @@ export default function ProfilePage() {
         <h2 className="mt-3 text-lg font-semibold text-zinc-900">
           {data?.profile?.name || data?.profile?.email}
         </h2>
+        {data?.profile?.role === "ADMIN" ? (
+          <p className="mt-1 inline-block rounded-full bg-violet-100 px-2 py-1 text-[10px] font-semibold text-violet-700">
+            ADMIN
+          </p>
+        ) : null}
         <p className="text-sm text-zinc-600">{data?.profile?.bio || "Add your bio."}</p>
         <p className="mt-2 text-xs font-medium text-violet-700">
           Reputation: {data?.profile?.reputationScore ?? 0}
